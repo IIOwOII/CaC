@@ -19,7 +19,7 @@ public class CstEyetrack {
 	
 	// Rendering
 	@SubscribeEvent
-    public static void onRenderGuiPost(RenderGuiEvent.Post event) {
+    public static void onRenderGui(RenderGuiEvent.Post event) {
     	// Scaling
     	GuiGraphics gg = event.getGuiGraphics();
     	Window wd = event.getWindow();

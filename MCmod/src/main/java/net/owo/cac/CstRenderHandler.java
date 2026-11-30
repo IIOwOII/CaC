@@ -2,8 +2,6 @@ package net.owo.cac;
 
 import java.util.ArrayList;
 
-import net.minecraft.client.gui.GuiGraphics;
-
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -21,6 +19,7 @@ import net.owo.cac.CstReplay;
 import net.owo.cac.CstRenderComponent;
 import net.owo.cac.network.CacModVariables;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -28,57 +27,56 @@ import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.platform.Window;
 
 
 @Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class CstRenderHandler {
-	public static ArrayList<Vec3> vec_nodes = new ArrayList<>();
+	// Scaling factor
+	public static final float BASE_WIDTH = 640.0F;
+	public static final float BASE_HEIGHT = 360.0F;
 
-	// code 0: 10 tick rest
-	// code 1: 10 tick toggle
-	// code 2: 10 tick flicker
+	// Variables
+	public static ArrayList<Vec3> vec_nodes = new ArrayList<>();
+	// code 0: 10 tick rest, code 1: 10 tick toggle, code 2: 10 tick flicker
 	public static ArrayList<Integer> patch_que = new ArrayList<>();
 	public static int patch_index = 0;
 	public static int[] patch_timer = {0,0,0};
-	
 	public static int camicon_timer = 0;
 	public static int emergency_timer = 0;
-	
-    @SubscribeEvent
-    public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Pre event) {
-    	// Check if this is the hotbar overlay
-		boolean ismeowview = CstState.getMeowView();
-        if (ismeowview) {
-        	if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) event.setCanceled(true);
-        	if (event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()) event.setCanceled(true);
-        	if (event.getOverlay() == VanillaGuiOverlay.FOOD_LEVEL.type()) event.setCanceled(true);
-        	if (event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()) event.setCanceled(true);
-        	if (event.getOverlay() == VanillaGuiOverlay.CROSSHAIR.type()) event.setCanceled(true);
-        }
-        
-        int w = event.getWindow().getGuiScaledWidth();
-		int h = event.getWindow().getGuiScaledHeight();
-		GuiGraphics gg = event.getGuiGraphics();
-    }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Pre event) {
+    public static void onRenderGui(RenderGuiEvent.Post event) {
+    	// Screen
     	GuiGraphics gg = event.getGuiGraphics();
-    	int gw = event.getWindow().getGuiScaledWidth();
-		int gh = event.getWindow().getGuiScaledHeight();
-    	if (CacModVariables.Switch_blank || emergency_timer > 0) CstRenderComponent.renderBlank(gg, gw, gh);
+    	Window wd = event.getWindow();
+    	// Pixel
+    	int ww = wd.getWidth(); // eg. 1920
+    	int wh = wd.getHeight(); // eg. 1080
+    	// Gui
+	    int gw = wd.getGuiScaledWidth(); // eg. 427
+		int gh = wd.getGuiScaledHeight(); // eg. 240
+		double gs = wd.getGuiScale(); // guiscale
+		
+		// 1. Current GUI resolution
+		float sw = (float)(ww/gs); // eg. 426.66..
+		float sh = (float)(wh/gs); // eg. 240
+		// 2. Adjust to BASE resolution
+		float ss = Math.min(sw/BASE_WIDTH, sw/BASE_HEIGHT);
+		float rw = 
+		
+		// Params
+		int mode_code = CstState.getModeCode();
+		// Blank and session screen
+		if (CacModVariables.Switch_blank || emergency_timer > 0) CstRenderComponent.renderBlank(gg, gw, gh);
     	if (CstState.getSessionCode() == 1) { // Session Start
     		CstRenderComponent.renderSessionStart(gg, gw, gh);
     	} else if (CstState.getSessionCode() == 2) { // Session End
     		CstRenderComponent.renderSessionEnd(gg, gw, gh);
     	}
-    }
-
-    @SubscribeEvent
-    public static void onRenderGuiPost(RenderGuiEvent.Post event) {
+    	// Recording
     	if (CstReplay.isRecording()) CstReplay.readFrame();
     	if (camicon_timer > 0) {
-    		GuiGraphics gg = event.getGuiGraphics();
     		if (CstReplay.is_record) {
     			CstRenderComponent.renderIconMeowcam(gg);
     		} else {
@@ -86,10 +84,8 @@ public class CstRenderHandler {
     		}
     		camicon_timer--;
     	}
-    	if ((CacModVariables.Exp_mode).equals("seeg")) {
-    		GuiGraphics gg = event.getGuiGraphics();
-	    	int gw = event.getWindow().getGuiScaledWidth();
-			int gh = event.getWindow().getGuiScaledHeight();
+    	// seeg
+    	if (mode_code == 2) {
     		CstRenderComponent.renderPatchBlack(gg, gw, gh);
     		if (patch_index==2 && patch_timer[2]%2==0) {
     			CstRenderComponent.renderPatchWhite(gg, gw, gh);
@@ -102,8 +98,10 @@ public class CstRenderHandler {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
     	if (event.phase == TickEvent.Phase.END) {
+    		int mode_code = CstState.getModeCode();
     		if (emergency_timer > 0) emergency_timer--;
-    		if ((CacModVariables.Exp_mode).equals("seeg")) {
+    		// seeg
+    		if (mode_code == 2) {
     			if (!patch_que.isEmpty() && patch_timer[patch_index] <= 0) {
     				patch_index = patch_que.get(0);
     				patch_que.remove(0);
@@ -115,6 +113,19 @@ public class CstRenderHandler {
     			}
     		}
     	}
+    }
+
+    @SubscribeEvent
+    public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Pre event) {
+    	// Check if this is the hotbar overlay
+		boolean ismeowview = CstState.getMeowView();
+        if (ismeowview) {
+        	if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) event.setCanceled(true);
+        	if (event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()) event.setCanceled(true);
+        	if (event.getOverlay() == VanillaGuiOverlay.FOOD_LEVEL.type()) event.setCanceled(true);
+        	if (event.getOverlay() == VanillaGuiOverlay.EXPERIENCE_BAR.type()) event.setCanceled(true);
+        	if (event.getOverlay() == VanillaGuiOverlay.CROSSHAIR.type()) event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
