@@ -56,6 +56,7 @@
   "block.cac.blk_flag": "Flag",
   "subtitles.snd_orb_c7": "snd_orb_c7",
   "key.cac.cac_key_record": "Toggle Record",
+  "gui.cac.cac_ui.label_mode": "Mode",
   "entity.cac.ent_player_mouse": "Prey (Player)",
   "mount.onboard": "",
   "key.cac.cac_key_left": "Left",
@@ -67,5 +68,6 @@
   "block.cac.blk_wall": "Wall",
   "subtitles.snd_bbyong": "snd_bbyong",
   "advancements.adv_beginner.title": "Stickman",
-  "block.cac.blk_parasol": "Parasol"
+  "block.cac.blk_parasol": "Parasol",
+  "gui.cac.cac_ui.button_b1": "B1"
 }

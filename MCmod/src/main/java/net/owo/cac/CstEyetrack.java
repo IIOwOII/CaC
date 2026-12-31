@@ -26,7 +26,7 @@ public class CstEyetrack {
     	
 	    int ww = wd.getWidth(); // eg. 1920
 		int wh = wd.getHeight(); // eg. 1080
-		int gw - wd.getGuiScaledWidth(); // eg. 427
+		int gw = wd.getGuiScaledWidth(); // eg. 427
 		int gh = wd.getGuiScaledHeight(); // eg. 240
 		double gs = wd.getGuiScale(); // GuiScale
 

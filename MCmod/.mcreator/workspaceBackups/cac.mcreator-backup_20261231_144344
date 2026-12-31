@@ -450,7 +450,12 @@
         "files": [
           "src/main/java/net/owo/cac/procedures/PrdExperimentalProcedure.java"
         ],
-        "dependencies": []
+        "dependencies": [
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ]
       },
       "path": "~/CacCommand"
     },
@@ -4154,9 +4159,55 @@
         "files": [
           "src/main/java/net/owo/cac/procedures/CacEyetrackProcedure.java"
         ],
-        "dependencies": []
+        "dependencies": [
+          {
+            "name": "arguments",
+            "type": "cmdcontext"
+          }
+        ]
       },
       "path": "~/CacTask/Main"
+    },
+    {
+      "name": "CstEyetrack",
+      "type": "code",
+      "compiles": true,
+      "locked_code": true,
+      "registry_name": "cst_eyetrack",
+      "metadata": {
+        "files": [
+          "src/main/java/net/owo/cac/CstEyetrack.java"
+        ]
+      }
+    },
+    {
+      "name": "CacUi",
+      "type": "gui",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "cac_ui",
+      "metadata": {
+        "files": [
+          "src/main/java/net/owo/cac/world/inventory/CacUiMenu.java",
+          "src/main/java/net/owo/cac/client/gui/CacUiScreen.java",
+          "src/main/java/net/owo/cac/network/CacUiButtonMessage.java"
+        ]
+      },
+      "path": "~/CacTask/UI"
+    },
+    {
+      "name": "CacButton",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "cac_button",
+      "metadata": {
+        "files": [
+          "src/main/java/net/owo/cac/procedures/CacButtonProcedure.java"
+        ],
+        "dependencies": []
+      },
+      "path": "~/CacTask/UI"
     }
   ],
   "variable_elements": [
@@ -5041,6 +5092,7 @@
       "block.cac.blk_flag": "Flag",
       "subtitles.snd_orb_c7": "snd_orb_c7",
       "key.cac.cac_key_record": "Toggle Record",
+      "gui.cac.cac_ui.label_mode": "Mode",
       "entity.cac.ent_player_mouse": "Prey (Player)",
       "mount.onboard": "",
       "key.cac.cac_key_left": "Left",
@@ -5052,7 +5104,8 @@
       "block.cac.blk_wall": "Wall",
       "subtitles.snd_bbyong": "snd_bbyong",
       "advancements.adv_beginner.title": "Stickman",
-      "block.cac.blk_parasol": "Parasol"
+      "block.cac.blk_parasol": "Parasol",
+      "gui.cac.cac_ui.button_b1": "B1"
     }
   },
   "foldersRoot": {
@@ -5128,6 +5181,10 @@
           },
           {
             "name": "Demo",
+            "children": []
+          },
+          {
+            "name": "UI",
             "children": []
           }
         ]
